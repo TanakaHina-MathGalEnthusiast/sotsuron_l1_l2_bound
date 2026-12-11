@@ -1,0 +1,178 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1.1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\renewcommand{\qedsymbol}{}
+\renewcommand{\baselinestretch}{1.08}
+
+\newtheorem{assumption}{Assumption}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+
+\title{Finite-Sample Generalization Bound for Non-Negative $\ell_1/\ell_2$-Regularized Density Ratio Estimation under Heavy-Tailed Financial Returns}
+\author{Tanaka Hina \\ Kanamori Laboratory, Institute of Science Tokyo \\ Undergraduate Thesis (\textit{Sotsuron}) --- Proof Supplement}
+\date{November 30, 2026}
+
+\begin{document}
+\maketitle
+
+\section{Finite-Sample Generalization Bound under Heavy-Tailed Returns}
+
+\subsection*{Motivation and Positioning Relative to the Reference Framework}
+The initial reference document establishes the general framework for density ratio estimation via quadratic or convex regularization, but does not explicitly analyze the sensitivity of finite-sample guarantees when financial returns exhibit heavy tails. The proof that follows bridges this gap for the non-negative $\ell_1/\ell_2$-regularized estimator: rather than imposing light-tail assumptions on the raw return observations $x_i^s$ and $x_j^t$, we isolate finite-sample estimation error through the empirical concentration of $\widehat{H}$ and $\hat{h}$ (Lemma~\ref{lem:concentration}), propagate this perturbation to the objective function $\widehat{J}(\theta)$ (Lemma~\ref{lem:emp_dev}), and convert the resulting excess quadratic risk into a finite-sample $L_2(p_s)$ bound on the target density ratio estimator (Theorem~\ref{thm:main_bound}).
+
+Specifically, this introductory framing highlights three key elements of the derivation:
+\begin{itemize}
+  \item \textbf{Departure from light-tail data assumptions:} Rather than bounding extreme return realizations directly, the error analysis exploits the boundedness of the basis features $\phi_k(x)$ together with $\ell_1/\ell_2$ regularization.
+  \item \textbf{Three-stage proof architecture:} Moment concentration (Lemma~\ref{lem:concentration}), empirical objective perturbation (Lemma~\ref{lem:emp_dev}), and excess-risk conversion into $L_2(p_s)$ error (Theorem~\ref{thm:main_bound}) form a single, transparent chain of inequalities.
+  \item \textbf{Role of control parameters:} The feature bound $M$, the norm budget $R$ associated with the density ratio moment condition, the regularization weights $(\lambda_1,\lambda_2)$, and the sample sizes $(n_s,n_t)$ explicitly govern the finite-sample accuracy.
+\end{itemize}
+
+Let $\mathcal{D}_s = \{x_i^s\}_{i=1}^{n_s} \sim p_s$ and $\mathcal{D}_t = \{x_j^t\}_{j=1}^{n_t} \sim p_t$ be independent return samples, and let $\phi(x) = (\phi_1(x), \dots, \phi_b(x))^\top$ denote the basis feature vector satisfying $0 \le \phi_k(x) \le M$ for all $k \in \{1,\dots,b\}$. Define the population and empirical moment quantities
+\[
+  H = \mathbb{E}_{p_s}\bigl[\phi(X)\phi(X)^\top\bigr],
+  \qquad
+  \widehat{H} = \frac{1}{n_s}\sum_{i=1}^{n_s} \phi(x_i^s)\phi(x_i^s)^\top,
+\]
+\[
+  h = \mathbb{E}_{p_t}\bigl[\phi(X)\bigr],
+  \qquad
+  \hat{h} = \frac{1}{n_t}\sum_{j=1}^{n_t} \phi(x_j^t),
+\]
+and write $w_\theta(x) = \theta^\top \phi(x)$ for $\theta \in \mathbb{R}_+^b$.
+
+\begin{assumption}[Heavy-Tailed Returns and Moment Condition]
+\label{assump:heavy_tail}
+The return samples $\mathcal{D}_s$ and $\mathcal{D}_t$ may exhibit heavy tails without exponential moment guarantees, while the true density ratio $w^*(X) = p_t(X)/p_s(X)$ has a finite $q$-th moment ($\mathbb{E}_{p_s}[|w^*(X)|^q] < \infty$ for some $q \ge 2$) and admits a non-negative reference parameter $\theta^* \in \mathbb{R}_+^b$ within norm budget $R$ controlling the approximation error $\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2$.
+\end{assumption}
+
+\paragraph{Interpretation of the $q$-th Moment Condition ($q \ge 2$).}
+Even when the raw return distributions $p_s$ and $p_t$ exhibit heavy tails, requiring $\mathbb{E}_{p_s}[|w^*(X)|^q] < \infty$ for $q \ge 2$ guarantees via Jensen's inequality that $\|w^*\|_{L_2(p_s)}^2 = \mathbb{E}_{p_s}[|w^*(X)|^2] \le (\mathbb{E}_{p_s}[|w^*(X)|^q])^{2/q} < \infty$, ensuring that the $L_2(p_s)$ excess risk is well-defined. Moreover, while every model function satisfies $0 \le w_\theta(x) \le M\|\theta\|_1 \le MR$, a higher moment order $q > 2$ controls the tail contribution of $w^*(X)$ outside the truncation scale $MR$, thereby governing the trade-off between the norm budget $R$ and the approximation error $\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2$.
+
+\begin{lemma}[Concentration under Heavy Tails]
+\label{lem:concentration}
+Under Assumption~\ref{assump:heavy_tail}, since $0 \le \phi_k(x) \le M$ is bounded almost surely regardless of tail heaviness in $x^s, x^t$, for any $\delta \in (0,1)$ we have with probability at least $1-\delta$:
+\begin{align*}
+  \|\widehat{H} - H\|_{\max}
+  &\le M^2 \sqrt{\frac{2\log(4b^2/\delta)}{n_s}}, \\
+  \|\hat{h} - h\|_\infty
+  &\le M \sqrt{\frac{2\log(4b/\delta)}{n_t}}.
+\end{align*}
+\end{lemma}
+
+\begin{proof}
+For every $i \in \{1,\dots,n_s\}$ and $k,\ell \in \{1,\dots,b\}$, we have $0 \le \phi_k(x_i^s)\phi_\ell(x_i^s) \le M^2$ almost surely, so each summand has range at most $M^2$. Applying Hoeffding's inequality to each of the $b^2$ entries of $\widehat{H} - H$ and taking a union bound gives
+\[
+  \mathbb{P}\!\left(\|\widehat{H} - H\|_{\max} > t_1\right)
+  \le 2b^2 \exp\!\left(-\frac{n_s t_1^2}{2M^4}\right).
+\]
+Setting the right-hand side equal to $\delta/2$ yields $\|\widehat{H} - H\|_{\max} \le M^2\sqrt{2\log(4b^2/\delta)/n_s}$ with probability at least $1-\delta/2$.
+
+Similarly, for every $j \in \{1,\dots,n_t\}$ and $k \in \{1,\dots,b\}$, we have $0 \le \phi_k(x_j^t) \le M$ almost surely. Hoeffding's inequality and a union bound over the $b$ coordinates give
+\[
+  \mathbb{P}\!\left(\|\hat{h} - h\|_\infty > t_2\right)
+  \le 2b \exp\!\left(-\frac{n_t t_2^2}{2M^2}\right).
+\]
+Setting this bound equal to $\delta/2$ yields $\|\hat{h} - h\|_\infty \le M\sqrt{2\log(4b/\delta)/n_t}$ with probability at least $1-\delta/2$. A union bound over both events establishes the lemma with probability at least $1-\delta$.
+\end{proof}
+
+\begin{lemma}[Empirical Deviation]
+\label{lem:emp_dev}
+On the event of Lemma~\ref{lem:concentration}, for any $\theta \in \mathbb{R}_+^b$:
+\begin{equation*}
+  \bigl|\widehat{J}(\theta) - J(\theta)\bigr|
+  \le \frac{1}{2}\|\theta\|_1^2 \|\widehat{H} - H\|_{\max} + \|\theta\|_1 \|\hat{h} - h\|_\infty.
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+Writing the quadratic risk objective as $J(\theta) = \frac{1}{2}\theta^\top H \theta - h^\top \theta$ and its empirical counterpart as $\widehat{J}(\theta) = \frac{1}{2}\theta^\top \widehat{H} \theta - \hat{h}^\top \theta$, we have
+\[
+  \widehat{J}(\theta) - J(\theta)
+  = \frac{1}{2}\theta^\top(\widehat{H} - H)\theta - (\hat{h} - h)^\top \theta.
+\]
+For $\theta \in \mathbb{R}_+^b$, applying H\"older's inequality twice on the quadratic term gives
+\[
+  \bigl|\theta^\top(\widehat{H} - H)\theta\bigr|
+  \le \|\theta\|_1 \bigl\|(\widehat{H} - H)\theta\bigr\|_\infty
+  \le \|\theta\|_1^2 \|\widehat{H} - H\|_{\max},
+\]
+and applying H\"older's inequality on the linear term gives
+\[
+  \bigl|(\hat{h} - h)^\top \theta\bigr|
+  \le \|\hat{h} - h\|_\infty \|\theta\|_1.
+\]
+Combining both bounds via the triangle inequality yields the claimed inequality.
+\end{proof}
+
+\begin{theorem}[Finite-Sample $L_2(p_s)$ Bound]
+\label{thm:main_bound}
+Under Assumption~\ref{assump:heavy_tail}, let $\hat{\theta} \in \mathbb{R}_+^b$ denote the minimizer of the non-negative $\ell_1/\ell_2$-regularized objective with $\lambda_1, \lambda_2 \ge 0$, assume $\max(\|\hat{\theta}\|_1, \|\theta^*\|_1) \le R$, and define
+\begin{equation*}
+  \epsilon_{n_s,n_t}(\delta)
+  = M^2 R^2 \sqrt{\frac{\log(4b^2/\delta)}{2n_s}} + M R \sqrt{\frac{2\log(4b/\delta)}{n_t}}.
+\end{equation*}
+Then with probability at least $1-\delta$:
+\begin{equation*}
+  \|w_{\hat{\theta}} - w^*\|_{L_2(p_s)}^2
+  \le 2\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2 + 4\epsilon_{n_s,n_t}(\delta) + 2\lambda_1\|\theta^*\|_1 + \lambda_2\|\theta^*\|_2^2.
+\end{equation*}
+\end{theorem}
+
+\paragraph{Role of Regularization Weights $(\lambda_1,\lambda_2)$ and Norm Budget $R$.}
+In the $\ell_1/\ell_2$-regularized objective on $\mathbb{R}_+^b$, the penalty $\lambda_1\|\theta\|_1$ promotes sparsity across the basis features $\phi_1,\dots,\phi_b$, while the quadratic term $\frac{\lambda_2}{2}\|\theta\|_2^2$ improves conditioning and stability of the solution. In Theorem~\ref{thm:main_bound}, these penalties enter the upper bound through the bias terms $2\lambda_1\|\theta^*\|_1 + \lambda_2\|\theta^*\|_2^2$ obtained by dropping the non-negative terms $-2\lambda_1\|\hat{\theta}\|_1$ and $-\lambda_2\|\hat{\theta}\|_2^2$. Meanwhile, the norm budget $R$ with $\max(\|\hat{\theta}\|_1, \|\theta^*\|_1) \le R$ scales the deviation term $\epsilon_{n_s,n_t}(\delta)$ via $R^2$ in the source sample error and $R$ in the target sample error, isolating the effect of parameter magnitude from the heavy tails of the underlying return observations.
+
+\begin{proof}
+Since $w^*(X) = p_t(X)/p_s(X)$ is well-defined under the moment condition of Assumption~\ref{assump:heavy_tail}, we have $\mathbb{E}_{p_s}[\phi(X)w^*(X)] = \mathbb{E}_{p_t}[\phi(X)] = h$. Expanding the squared $L_2(p_s)$ norm for any $\theta \in \mathbb{R}_+^b$ gives
+\begin{align*}
+  \|w_\theta - w^*\|_{L_2(p_s)}^2
+  &= \mathbb{E}_{p_s}\bigl[(\theta^\top\phi(X) - w^*(X))^2\bigr] \\
+  &= \theta^\top H \theta - 2\theta^\top \mathbb{E}_{p_s}[\phi(X)w^*(X)] + \|w^*\|_{L_2(p_s)}^2 \\
+  &= \theta^\top H \theta - 2h^\top \theta + \|w^*\|_{L_2(p_s)}^2
+  = 2J(\theta) + \|w^*\|_{L_2(p_s)}^2.
+\end{align*}
+Subtracting this identity at $\theta^*$ from its value at $\hat{\theta}$ cancels $\|w^*\|_{L_2(p_s)}^2$ and yields
+\[
+  J(\hat{\theta}) - J(\theta^*)
+  = \frac{1}{2}\|w_{\hat{\theta}} - w^*\|_{L_2(p_s)}^2 - \frac{1}{2}\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2.
+\]
+
+Now condition on the concentration event of Lemma~\ref{lem:concentration}, which holds with probability at least $1-\delta$. Because $\max(\|\hat{\theta}\|_1, \|\theta^*\|_1) \le R$, Lemma~\ref{lem:emp_dev} implies for $\theta \in \{\hat{\theta}, \theta^*\}$:
+\[
+  \bigl|\widehat{J}(\theta) - J(\theta)\bigr|
+  \le \frac{1}{2}R^2 \cdot M^2\sqrt{\frac{2\log(4b^2/\delta)}{n_s}} + R \cdot M\sqrt{\frac{2\log(4b/\delta)}{n_t}}
+  = \epsilon_{n_s,n_t}(\delta).
+\]
+
+By optimality of $\hat{\theta}$ over $\mathbb{R}_+^b$ for the $\ell_1/\ell_2$-regularized empirical objective,
+\[
+  \widehat{J}(\hat{\theta}) + \lambda_1\|\hat{\theta}\|_1 + \frac{\lambda_2}{2}\|\hat{\theta}\|_2^2
+  \le \widehat{J}(\theta^*) + \lambda_1\|\theta^*\|_1 + \frac{\lambda_2}{2}\|\theta^*\|_2^2.
+\]
+Using $\widehat{J}(\hat{\theta}) \ge J(\hat{\theta}) - \epsilon_{n_s,n_t}(\delta)$ and $\widehat{J}(\theta^*) \le J(\theta^*) + \epsilon_{n_s,n_t}(\delta)$, we obtain
+\[
+  J(\hat{\theta}) - J(\theta^*)
+  \le 2\epsilon_{n_s,n_t}(\delta)
+  + \lambda_1\bigl(\|\theta^*\|_1 - \|\hat{\theta}\|_1\bigr)
+  + \frac{\lambda_2}{2}\bigl(\|\theta^*\|_2^2 - \|\hat{\theta}\|_2^2\bigr).
+\]
+Multiplying both sides by $2$ and substituting $2\bigl(J(\hat{\theta}) - J(\theta^*)\bigr) = \|w_{\hat{\theta}} - w^*\|_{L_2(p_s)}^2 - \|w_{\theta^*} - w^*\|_{L_2(p_s)}^2$ gives
+\[
+  \|w_{\hat{\theta}} - w^*\|_{L_2(p_s)}^2 - \|w_{\theta^*} - w^*\|_{L_2(p_s)}^2
+  \le 4\epsilon_{n_s,n_t}(\delta)
+  + 2\lambda_1\bigl(\|\theta^*\|_1 - \|\hat{\theta}\|_1\bigr)
+  + \lambda_2\bigl(\|\theta^*\|_2^2 - \|\hat{\theta}\|_2^2\bigr).
+\]
+Since $\|\hat{\theta}\|_1 \ge 0$, $\|\hat{\theta}\|_2^2 \ge 0$, and $\lambda_1, \lambda_2 \ge 0$, we have $\|\theta^*\|_1 - \|\hat{\theta}\|_1 \le \|\theta^*\|_1$ and $\|\theta^*\|_2^2 - \|\hat{\theta}\|_2^2 \le \|\theta^*\|_2^2$. Moving $\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2$ to the right-hand side and noting that $\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2 \le 2\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2$ (as the squared norm is non-negative), we arrive at
+\begin{equation*}
+  \|w_{\hat{\theta}} - w^*\|_{L_2(p_s)}^2
+  \le 2\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2 + 4\epsilon_{n_s,n_t}(\delta) + 2\lambda_1\|\theta^*\|_1 + \lambda_2\|\theta^*\|_2^2.
+\end{equation*}
+Under Assumption~\ref{assump:heavy_tail}, the finite $q$-th moment condition on $w^*(X)$ and heavy tails on the returns govern the approximation term $\|w_{\theta^*} - w^*\|_{L_2(p_s)}^2$ and norm budget $R$, while the boundedness $0 \le \phi_k(x) \le M$ ensures that $\epsilon_{n_s,n_t}(\delta)$ remains controlled without exponential tail assumptions on the returns.
+\end{proof}
+
+\subsection*{Concluding Remarks}
+This derivation establishes a finite-sample $L_2(p_s)$ guarantee for non-negative $\ell_1/\ell_2$-regularized density ratio estimation under heavy-tailed return samples without requiring exponential moment assumptions on the underlying observations. By pairing bounded basis features with a reference parameter within norm budget $R$ under a $q$-th moment condition on $w^*(X)$ and explicit regularization penalties $(\lambda_1,\lambda_2)$, the resulting bound clearly separates approximation error, finite-sample concentration at rate $O\bigl(\sqrt{\log(b/\delta)/n_s} + \sqrt{\log(b/\delta)/n_t}\bigr)$, and regularization bias.
+
+\end{document}
